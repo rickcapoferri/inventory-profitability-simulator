@@ -2,7 +2,7 @@
 
 ## 1. Architecture
 
-The program files are in the main folder (no packages) and we run it with `python main.py`;
+The program files are in the main folder and we run it with `python main.py`;
 three folders hold the input data (`data/`), the files the program writes (`output/`) and the
 documents (`docs/`). We split the program into modules, one for each job. Only `main.py` reads the
 command line and prints; all the other modules just compute and return values, so the tests can call them directly.
