@@ -28,7 +28,7 @@ from config import check_config, load_config
 from demand import estimate_means, generate_demand, history_matrix
 from main import main
 from policies import FixedQuantityPolicy, OrderUpToPolicy, ReplenishmentPolicy
-from reporting import best_run, seed_check_summary, seed_winners
+from reporting import best_run, seed_check_lines, seed_check_summary, seed_winners
 from simulation import compute_metrics, daily_rows, run_simulation
 from storage import allocate, product_id_order, unit_margin_order
 from validation import (parse_iso_date, parse_non_negative_int, parse_positive_money,
@@ -947,6 +947,9 @@ def test_one_seed_gives_the_main_recommendation():
     assert len(comparison["seed_check"]) == 6
     winners = seed_winners(comparison, config)
     assert winners[2026] is best_run(comparison["runs"], config)
+    text = "\n".join(seed_check_lines(comparison, config, winners[2026], 6))
+    assert "One seed alone cannot establish whether the choice is stable." in text
+    assert "Stable in the checked seeds:" not in text
     for option in seed_check_summary(comparison, config):
         assert option["min"] == option["mean"] == option["max"]
 
@@ -979,6 +982,17 @@ def test_simulate_writes_all_the_outputs():
         for title in ["ASSUMPTIONS", "POLICY COMPARISON", "STORAGE CAPACITY",
                       "RECOMMENDATION", "SEED CHECK", "LIMITATIONS"]:
             assert title in report
+        # The main-seed winner stays the recommendation even though the other
+        # policy has a higher sample mean. The conclusion separates stable
+        # allocation from a policy ranking that changes with demand.
+        recommendation = report.split("5. RECOMMENDATION", 1)[1].split("6. SEED CHECK", 1)[0]
+        assert "seed 2026, the best option is order_up_to" in recommendation
+        assert "Stable in the checked seeds: allocation rule product_id_ascending" in report
+        assert "fixed_quantity: 10 of 20 seeds." in report
+        assert "order_up_to: 10 of 20 seeds." in report
+        assert "There is no consistently best policy" in report
+        assert "Means are descriptive;" in report
+        assert "recommendation is confirmed" not in report
         # seed check: 20 seeds x 6 options; the first seed gives the same
         # operating results as the main comparison
         seed_rows = read_csv(root / "output" / "seed_check.csv")

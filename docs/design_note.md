@@ -110,11 +110,20 @@ We save the daily rows in the database only for the main seed. The other runs ke
 totals (`seed_check.csv` and section 6 of the report), so the submitted database stays small.
 
 Result with the sample data: the rule `product_id_ascending` is part of the best option in 20 of
-20 seeds, so the choice of the allocation rule is stable. The two policies instead win 10 seeds
+20 seeds, so the choice of the allocation rule is stable in the demand paths examined. The two policies instead win 10 seeds
 each, and their mean operating results differ by EUR 1.72 (fixed quantity 2729.48, order-up-to
 2727.76), while one option goes from about EUR 2530 to EUR 2890 from one seed to another. So the
-difference between the two policies is too small to be reliable; fixed quantity loses fewer units
+two policies give practically similar operating results in this sample, without a consistently
+best policy; fixed quantity loses fewer units
 on average (6.5 against 13.7).
+
+The report keeps order-up-to with `product_id_ascending` as the best option for the demand
+path of seed 2026. The seed check is a methodological observation: future demand will be one
+unknown realisation, so we examine which choices change and which stay the same. The small
+advantage in mean operating result does not replace the main-seed recommendation with fixed
+quantity. Stability of the allocation rule is limited to these data, parameters and seeds;
+it does not prove that this rule will always be best. Ties keep the first option in comparison
+order, so winner counts alone cannot establish strict superiority or statistical equivalence.
 
 ## 8. Assumptions
 

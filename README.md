@@ -104,3 +104,10 @@ instead keeps every run (new `run_id`, with configuration, seed and NumPy versio
   the same demand and all the other parameters stay the same. Only the shop totals are kept
   (`seed_check.csv` and the report): the daily rows are saved in the database only for `seed`,
   so the database stays small. Means over the seeds are rounded to the nearest cent.
+
+The recommendation refers to the main seed. The seed check describes which choices stay the
+same and which change across the demand paths examined; it does not select a replacement
+recommendation from the highest mean. With the sample data, order-up-to with
+`product_id_ascending` is best for seed 2026. Across the 20 seeds the selected best option uses
+that allocation rule every time, while the two policies win 10 seeds each and have practically
+similar operating results. This is evidence about this sample, not a guarantee for future demand.

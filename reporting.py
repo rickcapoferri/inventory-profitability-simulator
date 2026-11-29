@@ -260,36 +260,42 @@ def seed_check_lines(comparison: dict, config: dict, best: dict, section: int) -
             policy_wins += 1
         if winner["scenario"] == best["scenario"] and winner["policy"].name == best["policy"].name:
             option_wins += 1
-    recommended = None
-    highest = None
-    for option in summary:
-        if option["scenario"] == best["scenario"] and option["policy"] == best["policy"].name:
-            recommended = option
-        if option["wins"] is not None and (highest is None or option["mean"] > highest["mean"]):
-            highest = option
-
-    lines.append(f"  The recommended option was the best in {option_wins} of {n} seeds.")
+    lines.append(f"  The best option for seed {first} was best in {option_wins} of {n} seeds.")
     if best["rule"] is not None:
         lines.append(f"  Its allocation rule ({best['rule']}) was used by the best option "
                      f"in {rule_wins} of {n} seeds.")
-    lines.append(f"  Its policy ({best['policy'].name}) was the best in {policy_wins} of {n} seeds.")
-    lines.append(f"  From one seed to another its operating result goes from EUR "
-                 f"{cents_to_euros(recommended['min'])} to EUR {cents_to_euros(recommended['max'])}.")
-    if highest is recommended:
-        lines.append(f"  It also has the highest mean operating result "
-                     f"(EUR {cents_to_euros(recommended['mean'])}).")
+    lines.append(f"  Its policy ({best['policy'].name}) was used by the best option "
+                 f"in {policy_wins} of {n} seeds.")
+    lines.append("  Ties in operating result keep the first option in comparison order.")
+    lines.append("")
+    lines.append("  Methodological interpretation:")
+    lines.append("  Future demand will be one unknown realisation; we cannot know in advance")
+    lines.append("  which demand path will occur. The seed check shows what changes and what")
+    lines.append("  stays the same across the demand paths examined. Means are descriptive;")
+    lines.append("  they do not replace the recommendation for the main seed.")
+    if n == 1:
+        lines.append("  One seed alone cannot establish whether the choice is stable.")
     else:
-        gap = highest["mean"] - recommended["mean"]
-        lines.append(f"  The highest mean is {highest['policy']} in {highest['scenario']}: "
-                     f"EUR {cents_to_euros(highest['mean'])}, EUR {cents_to_euros(gap)} more")
-        lines.append(f"  than the recommended option (EUR {cents_to_euros(recommended['mean'])}).")
-    if option_wins * 2 > n:
-        lines.append("  Conclusion: the recommendation is confirmed in most seeds.")
-    else:
-        lines.append("  Conclusion: the recommended option is NOT the best in most seeds, so")
-        lines.append("  the choice between the closest options depends on the random demand.")
-    if best["rule"] is not None and rule_wins == n:
-        lines.append(f"  The allocation rule {best['rule']} is the better rule in every seed.")
+        if best["rule"] is not None:
+            if rule_wins == n:
+                lines.append(f"  Stable in the checked seeds: allocation rule {best['rule']} "
+                             "is used by the selected best option in every seed.")
+            else:
+                lines.append("  The allocation rule used by the selected best option changes "
+                             "across the checked seeds.")
+        policy_names = sorted(set(winner["policy"].name for winner in winners.values()))
+        if len(policy_names) == 1:
+            lines.append(f"  Stable in the checked seeds: policy {policy_names[0]} "
+                         "is used by the selected best option in every seed.")
+        else:
+            lines.append("  The policy used by the selected best option changes across the checked seeds:")
+            for name in policy_names:
+                count = sum(winner["policy"].name == name for winner in winners.values())
+                lines.append(f"    {name}: {count} of {n} seeds.")
+            lines.append("  There is no consistently best policy across these demand paths;")
+            lines.append("  the main-seed policy choice depends on the realised demand.")
+    lines.append("  Stability in this sample does not guarantee the same ranking for future")
+    lines.append("  demand or for different data and parameters.")
     lines.append("")
     return lines
 
@@ -396,8 +402,8 @@ def build_report(config: dict, conn, comparison: dict) -> str:
     if best["rule"] is not None:
         choice += f" with allocation rule {best['rule']}"
     lines += [
-        f"{section}. RECOMMENDATION",
-        f"  The best option is {choice}.",
+        f"{section}. RECOMMENDATION (main seed {config['seed']})",
+        f"  For the demand path of seed {config['seed']}, the best option is {choice}.",
         f"  Operating result EUR {cents_to_euros(s['operating_result'])}, "
         f"fulfilment rate {format_rate(s['fill_rate'], 'n/a')}, lost units {s['lost']}.",
     ]
@@ -410,7 +416,8 @@ def build_report(config: dict, conn, comparison: dict) -> str:
     lines.append(f"  This uses the demand of seed {config['seed']} ({config['days']} days); "
                  f"section {section + 1} repeats it with {config['seeds_to_check']} seeds.")
     lines.append("")
-    lines.append("  Detail by product of the recommended option:")
+    lines.append("  This is a recommendation for this demand path; its stability is assessed below.")
+    lines.append("  Detail by product of the best option for the main seed:")
     rows = []
     for pid, m in best["by_product"].items():
         rows.append([pid, m["demand"], m["sold"], m["lost"], format_rate(m["fill_rate"], "n/a"),
