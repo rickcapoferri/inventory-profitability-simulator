@@ -2,10 +2,10 @@
 # Paths are relative to the folder of THIS file, not to where you run the program.
 
 [files]
-products = "data/products.csv"                  # product catalogue
-historical_sales = "data/historical_sales.csv"  # one row per product and day
-database = "output/inventory.sqlite"            # created if it does not exist
-output_directory = "output"                     # the output files are written here
+products = "../data/products.csv"                  # product catalogue
+historical_sales = "../data/historical_sales.csv"  # one row per product and day
+database = "../working/inventory.sqlite"            # created if it does not exist
+output_directory = "../results/storage"                     # the output files are written here
 
 [simulation]
 days = 60          # days to simulate (integer >= 1)

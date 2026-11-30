@@ -10,12 +10,12 @@ Line numbers refer to the submitted files.
 
 | Member | Implemented (code + tests) | Reviewed |
 |---|---|---|
-| Marco Vito Zingrillo | Configuration and shared tools: `common.py` (exceptions, named tuples, money in cents), `config.py`; configuration tests (`tests.py` lines 90-261) | Antonio Natale's validation |
-| Antonio Natale | CSV validation and validation report: `validation.py`, `workflow.py` lines 1-58 (`check_inputs`, `validate_and_import`); CSV validation tests (`tests.py` lines 262-435) | Filippo Ferro's database |
-| Filippo Ferro | Database schema, import without duplicates, SQL summaries: `database.py`, `main.py` lines 1-116 (command line, `init-db`, `validate`, `import`, `summary`); database tests (`tests.py` lines 436-548) | Gabriele Grisafi's demand, policies and simulation |
-| Gabriele Grisafi | Demand with NumPy, policy classes (inheritance) and daily simulation: `demand.py`, `policies.py`, `simulation.py`; policy, simulation and demand tests (`tests.py` lines 549-773) | Riccardo Capoferri's comparison and seed check |
-| Riccardo Capoferri | Comparison of the scenarios and seed check: `workflow.py` lines 59-128, `main.py` lines 117-195 (`simulate`, `runs`, `main`), `reporting.py` lines 142-302 (recommended run, seed check); seed check and command-line tests (`tests.py` lines 863-1084) | Silvia Passaro's extension and outputs |
-| Silvia Passaro | Extension B (storage) and output files: `storage.py`, `reporting.py` lines 1-141 and 303-460 (CSV files, `report.txt`); test helpers and storage tests (`tests.py` lines 1-89 and 774-862) | Marco Vito Zingrillo's configuration |
+| Marco Vito Zingrillo | Configuration and shared tools: `common.py` (exceptions, named tuples, money in cents), `config.py`; configuration tests (`tests.py` lines 92-263) | Antonio Natale's validation |
+| Antonio Natale | CSV validation and validation report: `validation.py`, `workflow.py` lines 1-58 (`check_inputs`, `validate_and_import`); CSV validation tests (`tests.py` lines 264-437) | Filippo Ferro's database |
+| Filippo Ferro | Database schema, import without duplicates, SQL summaries: `database.py`, `main.py` lines 1-116 (command line, `init-db`, `validate`, `import`, `summary`); database tests (`tests.py` lines 438-550) | Gabriele Grisafi's demand, policies and simulation |
+| Gabriele Grisafi | Demand with NumPy, policy classes (inheritance) and daily simulation: `demand.py`, `policies.py`, `simulation.py`; policy, simulation and demand tests (`tests.py` lines 551-775) | Riccardo Capoferri's comparison and seed check |
+| Riccardo Capoferri | Comparison of the scenarios and seed check: `workflow.py` lines 59-128, `main.py` lines 117-195 (`simulate`, `runs`, `main`), `reporting.py` lines 142-302 (recommended run, seed check); seed check and command-line tests (`tests.py` lines 865-1086) | Silvia Passaro's extension and outputs |
+| Silvia Passaro | Extension B (storage) and output files: `storage.py`, `reporting.py` lines 1-141 and 303-460 (CSV files, `report.txt`); test helpers and storage tests (`tests.py` lines 1-91 and 776-864) | Marco Vito Zingrillo's configuration |
 
 ## Other work
 

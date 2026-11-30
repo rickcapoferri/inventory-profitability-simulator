@@ -37,6 +37,8 @@ from workflow import run_seed_check
 
 FOLDER = Path(__file__).resolve().parent   # the project folder
 DATA = FOLDER / "data"                      # input files
+VALIDATION = FOLDER / "validation"
+CHECKS = FOLDER / "checks"
 
 # costs used in the examples calculated by hand (cents)
 HOLDING = 10   # 0.10 EUR per unit per day
@@ -65,11 +67,11 @@ def make_product(product_id: str = "A", cost: int = 100, price: int = 200, stock
 
 
 def copy_project(folder) -> Path:
-    """Copy storage.toml and the data folder into a temporary folder."""
+    """Copy configuration and sample input folders into a temporary folder."""
     # so the tests run the real program without touching our database and outputs
     root = Path(folder)
-    shutil.copy(FOLDER / "storage.toml", root / "storage.toml")
-    shutil.copytree(DATA, root / "data")
+    for name in ("config", "data", "validation", "checks"):
+        shutil.copytree(FOLDER / name, root / name)
     return root
 
 
@@ -89,7 +91,7 @@ def write_text(path: Path, text: str) -> Path:
 
 # Configuration (config.py)
 
-STORAGE_TOML = FOLDER / "storage.toml"
+STORAGE_TOML = FOLDER / "config" / "storage.toml"
 
 
 def storage_toml() -> dict:
@@ -106,7 +108,7 @@ def config_error(data: dict) -> str:
 
 def test_valid_storage_config():
     config = load_config(STORAGE_TOML)
-    # "data/products.csv" is relative to the folder of the TOML file, not to where we run
+    # "../data/products.csv" is relative to the folder of the TOML file, not to where we run
     assert config["products"] == DATA / "products.csv"
     assert config["holding_cost"] == 2      # 0.02 EUR = 2 cents
     assert config["order_cost"] == 100
@@ -123,7 +125,7 @@ def test_core_config_has_no_capacity():
 
 
 def test_sample_invalid_config():
-    error = must_raise(ConfigError, load_config, DATA / "invalid_config.toml")
+    error = must_raise(ConfigError, load_config, VALIDATION / "invalid_config.toml")
     assert "days must be >= 1" in str(error)
 
 
@@ -212,11 +214,11 @@ def test_storage_settings():
 
 def test_database_and_output_paths_of_the_wrong_kind():
     data = storage_toml()
-    data["files"]["database"] = "data"               # a folder
+    data["files"]["database"] = "../data"            # a folder
     assert "database is a folder" in config_error(data)
 
     data = storage_toml()
-    data["files"]["output_directory"] = "data/products.csv"  # a file
+    data["files"]["output_directory"] = "../data/products.csv"  # a file
     assert "output_directory is a file" in config_error(data)
 
 
@@ -304,7 +306,7 @@ def test_dates():
         must_raise(ValueError, parse_iso_date, wrong)
 
 
-# the files given by the teacher (data/validation_README.txt)
+# the files given by the teacher (validation/README.txt)
 
 def test_valid_files():
     result = validate_inputs(PRODUCTS_CSV, SALES_CSV)
@@ -316,30 +318,30 @@ def test_valid_files():
 
 
 def test_negative_quantity():
-    issues = validate_inputs(PRODUCTS_CSV, DATA / "sales_negative_quantity.csv")["issues"]
+    issues = validate_inputs(PRODUCTS_CSV, VALIDATION / "sales_negative_quantity.csv")["issues"]
     assert ("sales_negative_quantity.csv:2: units_sold = '-1' must be a "
             "non-negative integer") in issues
 
 
 def test_missing_day():
-    issues = validate_inputs(PRODUCTS_CSV, DATA / "sales_missing_day.csv")["issues"]
+    issues = validate_inputs(PRODUCTS_CSV, VALIDATION / "sales_missing_day.csv")["issues"]
     assert issues == ["historical sales: missing record for product P001 on "
                       "2026-01-01 (zero sales must be written explicitly)"]
 
 
 def test_duplicate_pair():
-    issues = validate_inputs(PRODUCTS_CSV, DATA / "sales_duplicate_pair.csv")["issues"]
+    issues = validate_inputs(PRODUCTS_CSV, VALIDATION / "sales_duplicate_pair.csv")["issues"]
     assert issues == ["sales_duplicate_pair.csv:722: duplicate record for "
                       "product P001 on 2026-01-01"]
 
 
 def test_unknown_product():
-    issues = validate_inputs(PRODUCTS_CSV, DATA / "sales_unknown_product.csv")["issues"]
+    issues = validate_inputs(PRODUCTS_CSV, VALIDATION / "sales_unknown_product.csv")["issues"]
     assert "sales_unknown_product.csv:2: unknown product_id 'P999'" in issues
 
 
 def test_zero_cost():
-    issues = validate_inputs(DATA / "products_zero_cost.csv", SALES_CSV)["issues"]
+    issues = validate_inputs(VALIDATION / "products_zero_cost.csv", SALES_CSV)["issues"]
     assert issues == ["products_zero_cost.csv:2: purchase_cost = '0.00' must be positive"]
 
 
@@ -505,7 +507,7 @@ def test_constraints():
 
 def test_summary_by_product_matches_the_teacher_checks():
     expected: dict = {}
-    with open(DATA / "expected_historical_by_product.csv",
+    with open(CHECKS / "expected_historical_by_product.csv",
               newline="", encoding="utf-8") as file:
         for row in csv.DictReader(file):
             expected[row["product_id"]] = row
@@ -971,14 +973,14 @@ def read_csv(path) -> list:
 def test_simulate_writes_all_the_outputs():
     with TemporaryDirectory() as folder:
         root = copy_project(folder)
-        code, text = run_cli("simulate", "--config", str(root / "storage.toml"))
+        code, text = run_cli("simulate", "--config", str(root / "config" / "storage.toml"))
         assert code == 0, text
         for name in ["historical_summary.csv", "daily_simulation.csv", "policy_comparison.csv",
                      "validation_report.txt", "report.txt", "seed_check.csv"]:
-            assert (root / "output" / name).is_file(), name
+            assert (root / "results" / "storage" / name).is_file(), name
         # 3 scenarios x 2 policies x 60 days x 8 products
-        assert len(read_csv(root / "output" / "daily_simulation.csv")) == 6 * 60 * 8
-        report = (root / "output" / "report.txt").read_text(encoding="utf-8")
+        assert len(read_csv(root / "results" / "storage" / "daily_simulation.csv")) == 6 * 60 * 8
+        report = (root / "results" / "storage" / "report.txt").read_text(encoding="utf-8")
         for title in ["ASSUMPTIONS", "POLICY COMPARISON", "STORAGE CAPACITY",
                       "RECOMMENDATION", "SEED CHECK", "LIMITATIONS"]:
             assert title in report
@@ -995,10 +997,10 @@ def test_simulate_writes_all_the_outputs():
         assert "recommendation is confirmed" not in report
         # seed check: 20 seeds x 6 options; the first seed gives the same
         # operating results as the main comparison
-        seed_rows = read_csv(root / "output" / "seed_check.csv")
+        seed_rows = read_csv(root / "results" / "storage" / "seed_check.csv")
         assert len(seed_rows) == 20 * 6
         main = {}
-        for row in read_csv(root / "output" / "policy_comparison.csv"):
+        for row in read_csv(root / "results" / "storage" / "policy_comparison.csv"):
             if row["level"] == "SHOP":
                 main[(row["scenario"], row["policy"])] = row["operating_result"]
         for row in seed_rows:
@@ -1009,8 +1011,8 @@ def test_simulate_writes_all_the_outputs():
 def test_same_seed_gives_same_results():
     with TemporaryDirectory() as folder:
         root = copy_project(folder)
-        config = str(root / "storage.toml")
-        daily_file = root / "output" / "daily_simulation.csv"
+        config = str(root / "config" / "storage.toml")
+        daily_file = root / "results" / "storage" / "daily_simulation.csv"
         run_cli("simulate", "--config", config)
         first = read_csv(daily_file)
         run_cli("simulate", "--config", config)
@@ -1018,7 +1020,7 @@ def test_same_seed_gives_same_results():
         for row in first + second:
             del row["run_id"]     # the run ids are different, everything else is equal
         assert first == second
-        with closing(sqlite3.connect(root / "output" / "inventory.sqlite")) as conn:
+        with closing(sqlite3.connect(root / "working" / "inventory.sqlite")) as conn:
             runs = conn.execute("SELECT COUNT(*) FROM simulation_runs").fetchone()[0]
             sales = conn.execute("SELECT COUNT(*) FROM historical_sales").fetchone()[0]
         assert runs == 12      # runs are added
@@ -1028,33 +1030,33 @@ def test_same_seed_gives_same_results():
 def test_invalid_sales_stop_the_simulation():
     with TemporaryDirectory() as folder:
         root = copy_project(folder)
-        text = (root / "storage.toml").read_text(encoding="utf-8")
-        text = text.replace('"data/historical_sales.csv"', '"data/sales_missing_day.csv"')
-        bad_config = root / "bad.toml"
+        text = (root / "config" / "storage.toml").read_text(encoding="utf-8")
+        text = text.replace('"../data/historical_sales.csv"', '"../validation/sales_missing_day.csv"')
+        bad_config = root / "config" / "bad.toml"
         bad_config.write_text(text, encoding="utf-8")
         code, output = run_cli("simulate", "--config", str(bad_config))
         assert code == 1
-        assert "INVALID" in (root / "output" / "validation_report.txt").read_text(encoding="utf-8")
-        assert not (root / "output" / "report.txt").exists()
-        assert not (root / "output" / "inventory.sqlite").exists()
+        assert "INVALID" in (root / "results" / "storage" / "validation_report.txt").read_text(encoding="utf-8")
+        assert not (root / "results" / "storage" / "report.txt").exists()
+        assert not (root / "working" / "inventory.sqlite").exists()
 
 
 def test_capacity_smaller_than_initial_stock_stops_before_import():
     with TemporaryDirectory() as folder:
         root = copy_project(folder)
-        text = (root / "storage.toml").read_text(encoding="utf-8")
-        small = root / "small.toml"
+        text = (root / "config" / "storage.toml").read_text(encoding="utf-8")
+        small = root / "config" / "small.toml"
         small.write_text(text.replace("capacity_units = 300", "capacity_units = 269"), encoding="utf-8")
         code, output = run_cli("simulate", "--config", str(small))
         assert code == 1
-        assert "more than capacity_units = 269" in (root / "output" / "validation_report.txt").read_text(encoding="utf-8")
-        assert not (root / "output" / "inventory.sqlite").exists()
+        assert "more than capacity_units = 269" in (root / "results" / "storage" / "validation_report.txt").read_text(encoding="utf-8")
+        assert not (root / "working" / "inventory.sqlite").exists()
 
 
 def test_invalid_config():
     with TemporaryDirectory() as folder:
         root = copy_project(folder)
-        code, output = run_cli("simulate", "--config", str(root / "data" / "invalid_config.toml"))
+        code, output = run_cli("simulate", "--config", str(root / "validation" / "invalid_config.toml"))
         assert code == 2
         assert "days must be >= 1" in output
 
@@ -1062,7 +1064,7 @@ def test_invalid_config():
 def test_summary_needs_import_first():
     with TemporaryDirectory() as folder:
         root = copy_project(folder)
-        config = str(root / "storage.toml")
+        config = str(root / "config" / "storage.toml")
         code, output = run_cli("summary", "--config", config)
         assert code == 2
         code, output = run_cli("import", "--config", config)

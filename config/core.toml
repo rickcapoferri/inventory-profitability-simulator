@@ -1,14 +1,15 @@
 # Sample schema: groups may adapt key names, documenting any changes.
-# Teacher's invalid example: days = 0 must be rejected before simulation.
+# Resolve paths relative to THIS TOML file, not the working directory.
 [files]
-products = "products.csv"
-historical_sales = "historical_sales.csv"
-database = "../output/inventory.sqlite"
-output_directory = "../output"
+products = "../data/products.csv"
+historical_sales = "../data/historical_sales.csv"
+database = "../working/inventory.sqlite"
+output_directory = "../results/core"
 
 [simulation]
-days = 0
+days = 60
 seed = 2026
+seeds_to_check = 20 # Additional ranking stability check used by our application.
 currency = "EUR"
 
 [demand]
@@ -30,3 +31,4 @@ target = 60
 
 [extension]
 selected = ""
+# Core development only. For final submission choose exactly one extension.

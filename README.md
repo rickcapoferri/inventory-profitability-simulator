@@ -17,50 +17,69 @@ On macOS and Linux the command may be `python3` instead of `python`; on Windows 
 
 ## Files
 
-The program is in the main folder; four folders hold the data, the outputs, the documents and the slides.
+The application modules remain in the main folder. Sample inputs, configuration,
+checks and generated files follow the instructors' sample layout.
 
 | Where | What |
 |---|---|
-| `main.py` | command line: run this file |
-| `config.py` `validation.py` `database.py` `demand.py` `policies.py` `storage.py` `simulation.py` `reporting.py` `workflow.py` `common.py` | the program, one module per job (see `docs/design_note.md`) |
-| `tests.py` | all the automated tests |
-| `storage.toml` | configuration used for the submission (every key is commented) |
-| `data/` | input: `products.csv`, `historical_sales.csv`; teacher's expected values `expected_historical_by_product.csv`; teacher's invalid examples (`invalid_config.toml`, `products_zero_cost.csv`, `sales_*.csv`, `validation_README.txt`) |
-| `output/` | created by the program: `inventory.sqlite` and the output files (included in the submission, made with seed 2026) |
-| `docs/` | `design_note.md`, `contribution_statement.md` |
-| `presentation/` | `Group_13_Inventory_Simulator.pptx`, slides for the five-minute presentation |
+| `main.py` | command-line entry point |
+| `config.py`, `validation.py`, `database.py`, `demand.py`, `policies.py`, `storage.py`, `simulation.py`, `workflow.py`, `reporting.py`, `common.py` | application modules, one responsibility each |
+| `tests.py` | automated tests |
+| `config/storage.toml` | final submission configuration: extension B and 20-seed check |
+| `config/core.toml` | compulsory core only, without storage constraints |
+| `data/` | valid `products.csv` and `historical_sales.csv` inputs |
+| `checks/` | instructor-provided expected historical totals, used only for verification |
+| `validation/` | intentionally invalid sample inputs and their README |
+| `working/` | SQLite database, including previously saved runs |
+| `results/storage/` | generated CSV and text outputs for extension B |
+| `results/core/` | generated when the core-only configuration is run |
+| `docs/` | design note and contribution statement |
+
+The data and policy/storage defaults come from the instructors' sample files:
+threshold 20, fixed quantity 40, order-up-to target 60, capacity 300 and the two
+allocation rules. These are example scenario settings, not optimised values.
+The 20-seed ranking check is an additional feature. Only extension B is implemented;
+the alternative promotion and policy-tuning configurations are not included.
 
 ## Commands
 
-Run them from the project folder (the paths in the TOML file are relative to the TOML file, so
+Run these commands from the project folder (paths inside TOML are relative to `config/`, so
 they also work from another folder).
 
 ```
-python main.py init-db --config storage.toml --reset     # new empty database
-python main.py import --config storage.toml              # check + import the CSV files
-python main.py summary --config storage.toml --start 2026-03-01 --end 2026-03-31 --top 3
-python main.py simulate --config storage.toml            # check + import + compare + seed check + all outputs
-python main.py runs --config storage.toml                # simulation runs saved in the database
-python main.py validate --config storage.toml            # only check the CSV files
+python main.py init-db --config config/storage.toml --reset     # new empty database
+python main.py import --config config/storage.toml              # check + import the CSV files
+python main.py summary --config config/storage.toml --start 2026-03-01 --end 2026-03-31 --top 3
+python main.py simulate --config config/storage.toml            # check + import + compare + seed check + all outputs
+python main.py runs --config config/storage.toml                # simulation runs saved in the database
+python main.py validate --config config/storage.toml            # only check the CSV files
 python tests.py                                          # run all the tests
 ```
 
 `simulate` always checks and imports the CSV files first, so invalid input is never simulated.
 
-To reproduce the submitted outputs exactly (the database then has run ids 1 to 6):
+To reproduce the numerical outputs with run IDs 1 to 6, reset the database first
+(this deletes saved runs; omit the reset to retain their history):
 
 ```
-python main.py init-db --config storage.toml --reset
-python main.py simulate --config storage.toml
+python main.py init-db --config config/storage.toml --reset
+python main.py simulate --config config/storage.toml
 ```
 
 Exit codes: 0 = OK, 1 = invalid input files or import conflict, 2 = invalid configuration or data
 not imported yet.
 
-Invalid examples: `python main.py simulate --config data/invalid_config.toml` stops with exit code 2.
-For an invalid CSV, copy `storage.toml`, put e.g. `historical_sales = "data/sales_missing_day.csv"`,
+Invalid examples: `python main.py simulate --config validation/invalid_config.toml` stops with exit code 2.
+For an invalid CSV, copy `config/storage.toml` to `config/invalid_sales.toml` and set
+`historical_sales = "../validation/sales_missing_day.csv"`,
 start from a new database (`init-db --reset`) and run `simulate`: it stops with exit code 1 and
 lists the problems in `validation_report.txt`.
+
+To run the compulsory core only:
+
+```
+python main.py simulate --config config/core.toml
+```
 
 ## Input files
 
@@ -75,7 +94,7 @@ UTF-8 CSV (files saved by Excel are accepted too), comma separated, one header r
 
 ## Output files
 
-Written in `output_directory` (the `output/` folder). They are replaced every time; the database
+Written in `output_directory` (the `results/storage/` folder). They are replaced every time; the database
 instead keeps every run (new `run_id`, with configuration, seed and NumPy version).
 
 | File | Columns / content |
@@ -100,7 +119,7 @@ instead keeps every run (new `run_id`, with configuration, seed and NumPy versio
   totals). Initial stock above `capacity_units` is refused before importing.
 - Random numbers: `numpy.random.default_rng(seed)` and `poisson`; one read-only
   (days x products) array, shared by every policy and scenario.
-- Seed check: `seeds_to_check` in `[simulation]` (20 in `storage.toml`). The whole comparison is
+- Seed check: `seeds_to_check` in `[simulation]` (20 in `config/storage.toml`). The whole comparison is
   repeated with the seeds `seed`, `seed + 1`, ... (2026 to 2045); in each seed every option gets
   the same demand and all the other parameters stay the same. Only the shop totals are kept
   (`seed_check.csv` and the report): the daily rows are saved in the database only for `seed`,

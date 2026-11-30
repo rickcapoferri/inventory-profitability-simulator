@@ -1,4 +1,4 @@
-"""Command line of the simulator: python main.py COMMAND --config storage.toml"""
+"""Command line of the simulator: python main.py COMMAND --config config/storage.toml"""
 
 # Commands:
 #   init-db   create the database (with --reset the old database is deleted first)
