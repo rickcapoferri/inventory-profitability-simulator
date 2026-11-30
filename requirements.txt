@@ -1,3 +1,4 @@
-# Python 3.11 or later is required (tomllib). sqlite3, csv, argparse and
-# unittest come with the standard library.
+# Python 3.11 or later is required (tomllib). sqlite3, csv, argparse and tomllib
+# come with the standard library; the tests use plain assert (no test package).
+# The submitted outputs were generated with numpy 2.5.4.
 numpy>=1.26

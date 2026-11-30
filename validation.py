@@ -220,8 +220,8 @@ def write_validation_report(result: dict, report_path, products_path, sales_path
         outcome = "VALID - simulation allowed"
     lines = [
         "VALIDATION REPORT",
-        f"Products file: {products_path}",
-        f"Sales file:    {sales_path}",
+        f"Products file: {products_path.name}",   # only the name, like in the problems below
+        f"Sales file:    {sales_path.name}",
         f"Valid products read: {len(result['products'])}",
         f"Valid sales records read: {len(result['sales'])}",
         f"History window: {result['first_date']} to {result['last_date']}",

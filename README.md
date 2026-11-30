@@ -10,14 +10,14 @@ Group 13. Selected extension: B - storage constraint (at most 300 units in the s
 ## Requirements
 
 - Python 3.11 or later (tested with 3.13), any operating system (Windows, macOS, Linux)
-- NumPy (tested with 2.5.3): `python -m pip install -r requirements.txt`
+- NumPy (tested with 2.5.3 and 2.5.4, the submitted outputs were made with 2.5.4): `python -m pip install -r requirements.txt`
 - sqlite3, csv, tomllib, argparse come with Python. Tests use plain `assert`: no extra package.
 
 On macOS and Linux the command may be `python3` instead of `python`; on Windows also `py`.
 
 ## Files
 
-The program is in the main folder; three folders hold the data, the outputs and the documents.
+The program is in the main folder; four folders hold the data, the outputs, the documents and the slides.
 
 | Where | What |
 |---|---|
@@ -28,6 +28,7 @@ The program is in the main folder; three folders hold the data, the outputs and 
 | `data/` | input: `products.csv`, `historical_sales.csv`; teacher's expected values `expected_historical_by_product.csv`; teacher's invalid examples (`invalid_config.toml`, `products_zero_cost.csv`, `sales_*.csv`, `validation_README.txt`) |
 | `output/` | created by the program: `inventory.sqlite` and the output files (included in the submission, made with seed 2026) |
 | `docs/` | `design_note.md`, `contribution_statement.md` |
+| `presentation/` | `Group_13_Inventory_Simulator.pptx`, slides for the five-minute presentation |
 
 ## Commands
 

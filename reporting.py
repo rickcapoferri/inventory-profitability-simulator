@@ -307,7 +307,7 @@ def build_report(config: dict, conn, comparison: dict) -> str:
     lines = [
         "INVENTORY AND PROFITABILITY SIMULATION REPORT",
         f"Generated:      {datetime.now().isoformat(timespec='seconds')}",
-        f"Configuration:  {config['config_file']}",
+        f"Configuration:  {config['config_file'].name}",
         f"Extension:      {config['extension'] or 'none (core only)'}",
         f"Horizon:        {config['days']} days, orders arrive the next morning",
         f"Random seed:    {config['seed']} (seed check: {config['seeds_to_check']} seeds)",

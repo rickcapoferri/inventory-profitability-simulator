@@ -1,6 +1,6 @@
 INVENTORY AND PROFITABILITY SIMULATION REPORT
-Generated:      2026-11-29T16:21:08
-Configuration:  /Users/riccardocapoferri/Documents/universita/year3/adv_python/inventory-profitability-simulator/storage.toml
+Generated:      2026-11-29T16:48:41
+Configuration:  storage.toml
 Extension:      storage
 Horizon:        60 days, orders arrive the next morning
 Random seed:    2026 (seed check: 20 seeds)
@@ -132,11 +132,11 @@ Saved run ids:  1, 2, 3, 4, 5, 6
 
 8. SAVED SIMULATION RUNS (SQL summary, most recent first)
   run  created              scenario                        policy                                     seed  days  sold  lost  operating
-  6    2026-11-27T14:54:38  storage_unit_margin_descending  order_up_to(threshold=20, target=60)       2026  60    2484  171   2710.84
-  5    2026-11-27T14:54:38  storage_unit_margin_descending  fixed_quantity(threshold=20, quantity=40)  2026  60    2565  90    2738.36
-  4    2026-11-27T14:54:38  storage_product_id_ascending    order_up_to(threshold=20, target=60)       2026  60    2640  15    2775.00
-  3    2026-11-27T14:54:38  storage_product_id_ascending    fixed_quantity(threshold=20, quantity=40)  2026  60    2646  9     2770.48
-  2    2026-11-27T14:54:38  baseline                        order_up_to(threshold=20, target=60)       2026  60    2655  0     2746.26
-  1    2026-11-27T14:54:38  baseline                        fixed_quantity(threshold=20, quantity=40)  2026  60    2655  0     2764.20
+  6    2026-11-29T16:48:41  storage_unit_margin_descending  order_up_to(threshold=20, target=60)       2026  60    2484  171   2710.84
+  5    2026-11-29T16:48:41  storage_unit_margin_descending  fixed_quantity(threshold=20, quantity=40)  2026  60    2565  90    2738.36
+  4    2026-11-29T16:48:41  storage_product_id_ascending    order_up_to(threshold=20, target=60)       2026  60    2640  15    2775.00
+  3    2026-11-29T16:48:41  storage_product_id_ascending    fixed_quantity(threshold=20, quantity=40)  2026  60    2646  9     2770.48
+  2    2026-11-29T16:48:41  baseline                        order_up_to(threshold=20, target=60)       2026  60    2655  0     2746.26
+  1    2026-11-29T16:48:41  baseline                        fixed_quantity(threshold=20, quantity=40)  2026  60    2655  0     2764.20
 
 Output files are replaced by each command; runs are added to the database.
