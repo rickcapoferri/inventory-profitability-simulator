@@ -306,7 +306,7 @@ def build_report(config: dict, conn, comparison: dict) -> str:
     run_ids = [str(run["run_id"]) for run in comparison["runs"]]
     lines = [
         "INVENTORY AND PROFITABILITY SIMULATION REPORT",
-        f"Generated:      {datetime.now().isoformat(timespec='seconds')}",
+        f"Generated:      {datetime.now().isoformat(sep=' ', timespec='seconds')}",
         f"Configuration:  {config['config_file'].name}",
         f"Extension:      {config['extension'] or 'none (core only)'}",
         f"Horizon:        {config['days']} days, orders arrive the next morning",

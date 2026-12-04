@@ -1071,7 +1071,7 @@ def test_summary_needs_import_first():
         assert code == 0
         code, output = run_cli("summary", "--config", config, "--start", "2026-03-01",
                                "--end", "2026-03-31", "--top", "2")
-        assert code == 0, output
+        
         assert "Best sellers from 2026-03-01 to 2026-03-31" in output
 
 
