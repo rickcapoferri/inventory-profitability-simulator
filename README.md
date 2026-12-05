@@ -81,6 +81,26 @@ To run the compulsory core only:
 python main.py simulate --config config/core.toml
 ```
 
+## Optional experiment: sensitivity to product IDs
+
+The `product_id_ascending` allocation rule gives priority to products with lower IDs.
+This separate experiment compares the original IDs with the same IDs assigned to
+products in reverse order. For each configured seed, both cases use the same demand
+for each product, the same policy parameters and the same storage capacity.
+
+The database must already contain the sample products and sales. If needed, initialise
+and import them using the commands above. Then run:
+
+```
+python id_experiment.py
+```
+
+The script uses `config/storage.toml` and prints the mean operating result and mean
+lost units across the configured seeds for each replenishment policy and ID assignment.
+It does not add simulation runs to the database or change `report.txt`. The results
+describe sensitivity to IDs for the configured data and parameters; they do not prove
+that the same pattern holds for other datasets.
+
 ## Input files
 
 UTF-8 CSV (files saved by Excel are accepted too), comma separated, one header row.
