@@ -231,8 +231,9 @@ def seed_check_lines(comparison: dict, config: dict, best: dict, section: int) -
     lines = [
         f"{section}. SEED CHECK ({n} seeds: {first} to {first + n - 1})",
         f"  The comparison is repeated with {n} seeds; seed {first} is the one above.",
-        "  In each seed every option gets the same demand array; all the other",
-        "  parameters do not change. Only the totals are kept (seed_check.csv), the",
+        "  In each seed every option gets the same demand array. Product IDs,",
+        "  input data and other parameters stay fixed across seeds.",
+        "  Only the totals are kept (seed_check.csv); the",
         f"  daily rows are saved in the database only for seed {first}. Money in EUR.",
     ]
     rows = []
@@ -293,7 +294,7 @@ def seed_check_lines(comparison: dict, config: dict, best: dict, section: int) -
                 count = sum(winner["policy"].name == name for winner in winners.values())
                 lines.append(f"    {name}: {count} of {n} seeds.")
             lines.append("  There is no consistently best policy across these demand paths;")
-            lines.append("  the main-seed policy choice depends on the realised demand.")
+            lines.append("  the best-performing policy changes across the simulated demand paths.")
     lines.append("  Stability in this sample does not guarantee the same ranking for future")
     lines.append("  demand or for different data and parameters.")
     lines.append("")

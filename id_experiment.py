@@ -31,12 +31,14 @@ def main() -> None:
     policies = policies_from_config(config)
     totals = {(policy.name, label): {"operating": 0, "lost": 0}
               for policy in policies for label in ("original", "reversed")}
+    lower_counts = {policy.name: 0 for policy in policies}
 
     first_seed = config["seed"]
     count = config["seeds_to_check"]
     for seed in range(first_seed, first_seed + count):
         demand = generate_demand(means, config["days"], seed)
         for policy in policies:
+            seed_results = {}
             for label, product_list in (("original", products),
                                         ("reversed", reversed_products)):
                 result = run_simulation(product_list, demand, policy,
@@ -44,8 +46,11 @@ def main() -> None:
                                         capacity=config["capacity"],
                                         rule="product_id_ascending")
                 _, shop = compute_metrics(result, product_list)
+                seed_results[label] = shop["operating_result"]
                 totals[(policy.name, label)]["operating"] += shop["operating_result"]
                 totals[(policy.name, label)]["lost"] += shop["lost"]
+            if seed_results["reversed"] < seed_results["original"]:
+                lower_counts[policy.name] += 1
 
     print(f"ID sensitivity: {count} seeds ({first_seed} to {first_seed + count - 1})")
     print("Mean operating result in EUR and mean lost units")
@@ -56,6 +61,18 @@ def main() -> None:
             print(f"{policy.name:<17} {label:<10} "
                   f"{total['operating'] / count / 100:>12.2f} "
                   f"{total['lost'] / count:>10.1f}")
+
+    print("\nDifference: reversed IDs minus original IDs (means)")
+    for policy in policies:
+        original = totals[(policy.name, "original")]
+        reversed_total = totals[(policy.name, "reversed")]
+        operating = (reversed_total["operating"] - original["operating"]) / count / 100
+        lost = (reversed_total["lost"] - original["lost"]) / count
+        print(f"{policy.name}: operating {operating:+.2f} EUR, lost units {lost:+.1f}")
+
+    print("\nSeeds where reversed IDs had a lower operating result:")
+    for policy in policies:
+        print(f"{policy.name}: {lower_counts[policy.name]}/{count}")
 
 
 if __name__ == "__main__":
